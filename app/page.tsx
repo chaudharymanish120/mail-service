@@ -12,6 +12,8 @@ export default function SendPage() {
   const [recipient, setRecipient] = useState('');
   const [sending, setSending] = useState(false);
   const [message, setMessage] = useState<MessageState>(null);
+  // Set when the server says this address already got the resume; enables "Send again anyway".
+  const [duplicateOf, setDuplicateOf] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -30,6 +32,10 @@ export default function SendPage() {
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
+    await send(false);
+  }
+
+  async function send(force: boolean) {
     const value = recipient.trim();
 
     if (!EMAIL_RE.test(value)) {
@@ -40,19 +46,34 @@ export default function SendPage() {
 
     setSending(true);
     setMessage(null);
+    setDuplicateOf(null);
 
     try {
-      const { res, data } = await api<{ message?: string; error?: string; detail?: string }>(
-        'POST',
-        '/api/send-email',
-        { recipient: value },
-      );
+      const { res, data } = await api<{
+        message?: string;
+        error?: string;
+        detail?: string;
+        alreadySent?: boolean;
+        sentAt?: string;
+        count?: number;
+      }>('POST', '/api/send-email', { recipient: value, force });
 
       if (res.status === 401) {
         showLogin();
       } else if (res.ok) {
         setMessage({ type: 'success', text: data.message || 'Email sent successfully.' });
         setRecipient('');
+      } else if (res.status === 409 && data.alreadySent && data.sentAt) {
+        const when = new Date(data.sentAt).toLocaleString(undefined, {
+          dateStyle: 'medium',
+          timeStyle: 'short',
+        });
+        const times = data.count && data.count > 1 ? ` (sent ${data.count} times so far)` : '';
+        setMessage({
+          type: 'error',
+          text: `You have already sent the resume to ${value} on ${when}${times}.`,
+        });
+        setDuplicateOf(value);
       } else {
         setMessage({
           type: 'error',
@@ -94,7 +115,10 @@ export default function SendPage() {
             required
             ref={inputRef}
             value={recipient}
-            onChange={(e) => setRecipient(e.target.value)}
+            onChange={(e) => {
+              setRecipient(e.target.value);
+              setDuplicateOf(null);
+            }}
           />
         </div>
         <button id="send-btn" type="submit" disabled={sending}>
@@ -102,6 +126,11 @@ export default function SendPage() {
         </button>
       </form>
       <Message state={message} />
+      {duplicateOf && duplicateOf === recipient.trim() && (
+        <button type="button" className="link" disabled={sending} onClick={() => send(true)}>
+          Send again anyway
+        </button>
+      )}
       <div className="footer">
         <button className="link" type="button" onClick={showLogin}>
           Log out

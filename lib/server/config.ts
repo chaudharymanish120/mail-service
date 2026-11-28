@@ -51,14 +51,14 @@ const EMPTY_SIGNATURE: EmailSignature = {
 //
 // Rather than hardcode a list of platform env vars, this just tries the project
 // directory first and falls back to the OS temp dir if that isn't writable.
-function resolveDbPath(): string {
-  const primary = path.join(process.cwd(), 'data', 'email-config.json');
+export function resolveDataPath(filename: string): string {
+  const primary = path.join(process.cwd(), 'data', filename);
   try {
     fs.mkdirSync(path.dirname(primary), { recursive: true });
     fs.accessSync(path.dirname(primary), fs.constants.W_OK);
     return primary;
   } catch {
-    return path.join(os.tmpdir(), 'resume-email-service', 'email-config.json');
+    return path.join(os.tmpdir(), 'resume-email-service', filename);
   }
 }
 
@@ -72,7 +72,7 @@ let dbPromise: Promise<Low<EmailConfig>> | null = null;
 async function getDb(): Promise<Low<EmailConfig>> {
   if (!dbPromise) {
     dbPromise = (async () => {
-      const dbPath = resolveDbPath();
+      const dbPath = resolveDataPath('email-config.json');
       fs.mkdirSync(path.dirname(dbPath), { recursive: true });
       const db = new Low<EmailConfig>(new JSONFile(dbPath), { ...DEFAULT_CONFIG });
       await db.read();
@@ -152,7 +152,7 @@ export async function saveConfig(input: unknown): Promise<EmailConfig> {
   return { ...db.data, signature: { ...db.data.signature } };
 }
 
-export const RESUME_FILE = 'MANISH_RESUME.pdf';
+export const RESUME_FILE = 'Manish_Chaudhary_Full_Stack_Developer_Resume.pdf';
 export const RESUME_PATH = path.join(process.cwd(), 'resume', RESUME_FILE);
 
 export function resumeExists(): boolean {

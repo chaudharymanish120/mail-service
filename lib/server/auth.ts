@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 
-const SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
+const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
 // Tokens are "<expiry>.<signature>", signed with a key derived from the admin credentials.
 // Nothing is kept in memory, so they work across serverless instances and cold starts.

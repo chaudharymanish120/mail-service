@@ -4,7 +4,7 @@ A small, private Next.js app for emailing your resume to recruiters, deployed on
 
 You type only the recipient's email address. The subject, body, resume attachment and sender account all come from saved configuration.
 
-- The resume is read from `resume/MANISH_RESUME.pdf` on every send. It is never served as a public file.
+- The resume is read from `resume/Manish_Chaudhary_Full_Stack_Developer_Resume.pdf` on every send. It is never served as a public file.
 - The subject and body are edited on the `/admin` page and stored in a small JSON database file ([lowdb](https://github.com/typicode/lowdb)).
 - Both pages require login. A successful login issues a signed, stateless token — nothing is stored in server memory, so it works the same across serverless invocations.
 
@@ -20,7 +20,7 @@ app/
 lib/server/            # auth, config storage, mailer — server-only code
 lib/client/            # fetch + token helpers used by the pages
 components/             # LoginForm, Message
-resume/MANISH_RESUME.pdf # YOUR resume (replace this file)
+resume/Manish_Chaudhary_Full_Stack_Developer_Resume.pdf # YOUR resume (replace this file)
 data/email-config.json  # saved subject/body (created on first save, git-ignored)
 ```
 
@@ -38,7 +38,7 @@ Fill in `.env`:
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | Your email provider's SMTP settings |
 | `FROM_EMAIL` | The "From" address, e.g. `"Your Name <you@gmail.com>"` |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | Login for both pages |
-| `RESUME_FILENAME` | Optional. The attachment name recipients see (default `MANISH_RESUME.pdf`) |
+| `RESUME_FILENAME` | Optional. The attachment name recipients see (default `Manish_Chaudhary_Full_Stack_Developer_Resume.pdf`) |
 
 ### Gmail
 
@@ -48,10 +48,10 @@ Fill in `.env`:
 
 ## 3. Place your resume
 
-Replace the placeholder file, keeping the name exactly `MANISH_RESUME.pdf`:
+Replace the placeholder file, keeping the name exactly `Manish_Chaudhary_Full_Stack_Developer_Resume.pdf`:
 
 ```
-resume/MANISH_RESUME.pdf
+resume/Manish_Chaudhary_Full_Stack_Developer_Resume.pdf
 ```
 
 If you rename it, update `RESUME_FILE` in [lib/server/config.ts](lib/server/config.ts) and `outputFileTracingIncludes` in [next.config.ts](next.config.ts) to match.
