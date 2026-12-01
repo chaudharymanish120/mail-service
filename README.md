@@ -5,7 +5,7 @@ A small, private Next.js app for emailing your resume to recruiters, deployed on
 You type only the recipient's email address. The subject, body, resume attachment and sender account all come from saved configuration.
 
 - The resume is read from `resume/Manish_Chaudhary_Full_Stack_Developer_Resume.pdf` on every send. It is never served as a public file.
-- The subject and body are edited on the `/admin` page and stored in a small JSON database file ([lowdb](https://github.com/typicode/lowdb)).
+- Several email versions (subject + body each) are edited on the `/admin` page; the one marked **Active** is what gets sent. They are stored in a small JSON database file ([lowdb](https://github.com/typicode/lowdb)).
 - Both pages require login. A successful login issues a signed, stateless token — nothing is stored in server memory, so it works the same across serverless invocations.
 
 ## 1. Project layout
@@ -21,7 +21,7 @@ lib/server/            # auth, config storage, mailer — server-only code
 lib/client/            # fetch + token helpers used by the pages
 components/             # LoginForm, Message
 resume/Manish_Chaudhary_Full_Stack_Developer_Resume.pdf # YOUR resume (replace this file)
-data/email-config.json  # saved subject/body (created on first save, git-ignored)
+data/email-config.json  # saved email versions + signature (git-ignored)
 ```
 
 ## 2. Local setup
@@ -83,9 +83,9 @@ To update later, just `git push` — Vercel redeploys automatically.
 | Method | Path | Auth | Description |
 |---|---|---|---|
 | POST | `/api/login` | — | `{ username, password }` → `{ token, expiresIn }` |
-| GET | `/api/config` | admin | Returns `subject`, `body`, `resumeFound`, `resumeFile` |
-| PUT | `/api/config` | admin | Saves `{ subject, body }` |
-| POST | `/api/send-email` | admin | `{ recipient }` → sends the resume email |
+| GET | `/api/config` | admin | Returns `activeTemplateId`, `templates`, `signature`, `resumeFound`, `resumeFile` |
+| PUT | `/api/config` | admin | Saves `{ activeTemplateId, templates: [{ id, name, subject, body }], signature }` |
+| POST | `/api/send-email` | admin | `{ recipient }` → sends the active email version with the resume |
 
 Authenticate with `Authorization: Bearer <token>` (from `/api/login`) or HTTP Basic auth using `ADMIN_USERNAME`/`ADMIN_PASSWORD`.
 

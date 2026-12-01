@@ -1,6 +1,6 @@
 import fs from 'fs';
 import nodemailer, { Transporter } from 'nodemailer';
-import { getConfig, RESUME_FILE, RESUME_PATH } from './config';
+import { activeTemplate, getConfig, RESUME_FILE, RESUME_PATH } from './config';
 import { emailContentHtml, emailText } from '../shared/render-email';
 
 const REQUIRED_ENV = ['SMTP_HOST', 'SMTP_PORT', 'SMTP_USER', 'SMTP_PASSWORD', 'FROM_EMAIL'] as const;
@@ -39,7 +39,9 @@ ${emailContentHtml(body, signature)}
 }
 
 export async function sendResume(recipient: string) {
-  const { subject, body, signature } = await getConfig();
+  const config = await getConfig();
+  const { subject, body } = activeTemplate(config);
+  const { signature } = config;
 
   let resume: Buffer;
   try {

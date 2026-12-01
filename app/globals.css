@@ -153,3 +153,30 @@ button.link:hover:not(:disabled) { background: none; color: var(--text); }
   font-size: 14px;
   color: #222;
 }
+
+.template-fields {
+  margin: 0 0 18px;
+  padding: 16px 16px 2px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.template-fields.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.template-fields legend { padding: 0 6px; }
+.template-active {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+.template-active input[type="radio"] { width: auto; margin: 0; }
+.template-active .badge {
+  margin-left: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+}

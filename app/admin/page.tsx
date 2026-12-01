@@ -17,9 +17,16 @@ const EMPTY_SIGNATURE: Signature = {
   email: '',
 };
 
-interface ConfigData {
+interface Template {
+  id: string;
+  name: string;
   subject: string;
   body: string;
+}
+
+interface ConfigData {
+  activeTemplateId: string;
+  templates: Template[];
   signature: Signature;
   resumeFound: boolean;
   resumeFile: string;
@@ -27,7 +34,8 @@ interface ConfigData {
 
 export default function AdminPage() {
   const [view, setView] = useState<'checking' | 'login' | 'app'>('checking');
-  const [fields, setFields] = useState({ subject: '', body: '' });
+  const [templates, setTemplates] = useState<Template[]>([]);
+  const [activeId, setActiveId] = useState('');
   const [signature, setSignature] = useState<Signature>(EMPTY_SIGNATURE);
   const signaturePreview = useMemo(() => signatureHtml(signature), [signature]);
   const [resumeStatus, setResumeStatus] = useState('');
@@ -50,7 +58,8 @@ export default function AdminPage() {
       setMessage({ type: 'error', text: data.error || 'Failed to load configuration.' });
       return;
     }
-    setFields({ subject: data.subject, body: data.body });
+    setTemplates(data.templates);
+    setActiveId(data.activeTemplateId);
     setSignature({ ...EMPTY_SIGNATURE, ...data.signature });
     setResumeStatus(
       data.resumeFound
@@ -72,7 +81,11 @@ export default function AdminPage() {
     setSaving(true);
     setMessage(null);
     try {
-      const { res, data } = await api<{ error?: string }>('PUT', '/api/config', { ...fields, signature });
+      const { res, data } = await api<{ error?: string }>('PUT', '/api/config', {
+        activeTemplateId: activeId,
+        templates,
+        signature,
+      });
       if (res.status === 401) {
         showLogin();
         return;
@@ -81,12 +94,20 @@ export default function AdminPage() {
         setMessage({ type: 'error', text: data.error || 'Failed to save configuration.' });
         return;
       }
-      setMessage({ type: 'success', text: 'Configuration saved. Future emails will use this content.' });
+      const active = templates.find((t) => t.id === activeId);
+      setMessage({
+        type: 'success',
+        text: `Configuration saved. Future emails will use "${active?.name ?? 'the active version'}".`,
+      });
     } catch {
       setMessage({ type: 'error', text: 'Could not reach the server.' });
     } finally {
       setSaving(false);
     }
+  }
+
+  function updateTemplate(id: string, patch: Partial<Template>) {
+    setTemplates((list) => list.map((t) => (t.id === id ? { ...t, ...patch } : t)));
   }
 
   if (view === 'checking') return null;
@@ -100,27 +121,56 @@ export default function AdminPage() {
       <h1>Email Configuration</h1>
       <p className="meta">{resumeStatus}</p>
       <form onSubmit={handleSubmit}>
-        <div className="field">
-          <label htmlFor="subject">Subject</label>
-          <input
-            id="subject"
-            type="text"
-            maxLength={300}
-            required
-            value={fields.subject}
-            onChange={(e) => setFields((f) => ({ ...f, subject: e.target.value }))}
-          />
-        </div>
-        <div className="field">
-          <label htmlFor="body">Email Body</label>
-          <textarea
-            id="body"
-            maxLength={20000}
-            required
-            value={fields.body}
-            onChange={(e) => setFields((f) => ({ ...f, body: e.target.value }))}
-          />
-        </div>
+        {templates.map((t) => {
+          const isActive = t.id === activeId;
+          return (
+            <fieldset key={t.id} className={`template-fields${isActive ? ' active' : ''}`}>
+              <legend>
+                <label className="template-active">
+                  <input
+                    type="radio"
+                    name="active-template"
+                    checked={isActive}
+                    onChange={() => setActiveId(t.id)}
+                  />
+                  {' '}{t.name || 'Untitled version'}
+                  {isActive && <span className="badge">Active</span>}
+                </label>
+              </legend>
+              <div className="field">
+                <label htmlFor={`name-${t.id}`}>Version name</label>
+                <input
+                  id={`name-${t.id}`}
+                  type="text"
+                  maxLength={100}
+                  value={t.name}
+                  onChange={(e) => updateTemplate(t.id, { name: e.target.value })}
+                />
+              </div>
+              <div className="field">
+                <label htmlFor={`subject-${t.id}`}>Subject</label>
+                <input
+                  id={`subject-${t.id}`}
+                  type="text"
+                  maxLength={300}
+                  required
+                  value={t.subject}
+                  onChange={(e) => updateTemplate(t.id, { subject: e.target.value })}
+                />
+              </div>
+              <div className="field">
+                <label htmlFor={`body-${t.id}`}>Email Body</label>
+                <textarea
+                  id={`body-${t.id}`}
+                  maxLength={20000}
+                  required
+                  value={t.body}
+                  onChange={(e) => updateTemplate(t.id, { body: e.target.value })}
+                />
+              </div>
+            </fieldset>
+          );
+        })}
 
         <div className="field checkbox-field">
           <label htmlFor="sig-enabled">

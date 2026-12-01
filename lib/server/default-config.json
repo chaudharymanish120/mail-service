@@ -1,6 +1,19 @@
 {
-  "subject": "Seeking Software Developer Opportunities | 2.5+ YOE | Resume Attached",
-  "body": "Hi,\nI'm currently looking for new Software Developer opportunities. Please let me know if there's any suitable opening on your team. I've attached my resume for your reference and would be happy to share more details.\n\nThank you for your time.",
+  "activeTemplateId": "v2",
+  "templates": [
+    {
+      "id": "v1",
+      "name": "Version 1",
+      "subject": "Seeking Software Developer Opportunities | 2.5+ YOE | Resume Attached",
+      "body": "Hi,\nI'm currently looking for new Software Developer opportunities. Please let me know if there's any suitable opening on your team. I've attached my resume for your reference and would be happy to share more details.\n\nThank you for your time."
+    },
+    {
+      "id": "v2",
+      "name": "Version 2 (Immediate Joiner)",
+      "subject": "Software Developer | 2.5+ YOE | Immediate Joiner | Resume Attached",
+      "body": "Hi,\n\nI'm currently looking for Software Developer opportunities and am available to join immediately. I have 2.5+ years of experience in full-stack development using React.js, Node.js and Python.\n\nPlease let me know if there are any suitable openings on your team. I've attached my resume for your reference and would be happy to discuss further.\n\nThank you for your time."
+    }
+  ],
   "signature": {
     "enabled": true,
     "closing": "Thanks and Regards",
